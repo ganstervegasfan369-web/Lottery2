@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lottery Result Display</title>
+
+<style>
+:root{
+  --bg:#111;
+  --gold:#facc15;
+  --red:#c81e1e;
+  --blue:#0b4dbb;
+  --metal:#d1d5db;
+  --panel:#1f2933;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+  margin:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  color:#fff;
+}
+
+.app{
+  width:960px;
+  background:#000;
+  border:8px solid var(--gold);
+}
+
+/* TOP BANNER */
+.top-banner{
+  background:linear-gradient(90deg,#b91c1c,#facc15,#1d4ed8);
+  padding:10px;
+  text-align:center;
+  font-weight:bold;
+  font-size:22px;
+}
+
+/* SUB TITLE */
+.sub-banner{
+  background:#1e3a8a;
+  text-align:center;
+  padding:6px;
+  font-size:18px;
+}
+
+/* MAIN RESULT AREA */
+.result-area{
+  position:relative;
+  background:#e5e7eb;
+  padding:40px 80px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+/* Curtains */
+.curtain{
+  position:absolute;
+  top:0;
+  width:70px;
+  height:100%;
+  background:#111;
+}
+.curtain.left{ left:0 }
+.curtain.right{ right:0 }
+
+/* RESULT WINDOW */
+.result-window{
+  background:#f9fafb;
+  border:6px solid #9ca3af;
+  padding:20px 30px;
+  display:flex;
+  gap:12px;
+}
+
+/* DIGITS */
+.digit{
+  width:70px;
+  height:90px;
+  background:#fff;
+  border:3px solid #000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:64px;
+  font-weight:bold;
+  color:#000;
+  font-family: "Courier New", monospace;
+}
+
+/* SIDE RIBBONS */
+.side{
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:70px;
+  background:#dc2626;
+  writing-mode:vertical-rl;
+  text-align:center;
+  font-weight:bold;
+  font-size:24px;
+  padding:10px 0;
+}
+.side.left{ left:-70px }
+.side.right{ right:-70px }
+
+/* BOTTOM INFO */
+.bottom-bar{
+  background:#facc15;
+  color:#000;
+  display:flex;
+  justify-content:space-between;
+  padding:10px 14px;
+  font-weight:bold;
+}
+
+/* CONTROLS (hidden like real draw, but kept for education) */
+.controls{
+  background:#020617;
+  padding:14px;
+  font-size:14px;
+}
+
+.controls input, .controls button, .controls select{
+  padding:6px;
+  margin:4px;
+}
+
+.history{
+  background:#020617;
+  padding:10px;
+  max-height:180px;
+  overflow:auto;
+  font-family:monospace;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="top-banner">
+    GOVERNMENT STATE LOTTERIES
+  </div>
+
+  <div class="sub-banner">
+    DEAR EDUCATIONAL LOTTERY – WEEKLY DRAW
+  </div>
+
+  <div class="result-area">
+
+    <div class="side left">LIVE DRAW</div>
+    <div class="side right">DEAR 8 PM</div>
+
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+
+    <div class="result-window" id="display">
+      <div class="digit">0</div>
+      <div class="digit">0</div>
+      <div class="digit">0</div>
+      <div class="digit">0</div>
+      <div class="digit">0</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div>Draw Date: <span id="drawDate"></span></div>
+    <div>Draw Time: 8:00 PM</div>
+    <div>LIVE FROM STUDIO</div>
+  </div>
+
+  <!-- EDUCATIONAL CONTROLS -->
+  <div class="controls">
+    Force Result:
+    <input id="targetNumber" maxlength="5">
+    <button id="spinBtn">SPIN</button>
+    <button id="randomBtn">RANDOM</button>
+  </div>
+
+  <div class="history" id="historyList"></div>
+
+</div>
+
+<script>
+/* ===== YOUR LOGIC (SIMPLIFIED DISPLAY BINDING) ===== */
+const digitEls = document.querySelectorAll('.digit');
+const spinBtn = document.getElementById('spinBtn');
+const randomBtn = document.getElementById('randomBtn');
+const targetInput = document.getElementById('targetNumber');
+const historyList = document.getElementById('historyList');
+
+function random5(){
+  return Math.floor(Math.random()*100000).toString().padStart(5,'0');
+}
+
+function spin(value){
+  const final = value || random5();
+  digitEls.forEach((d,i)=>{
+    let t = setInterval(()=>{
+      d.textContent = Math.floor(Math.random()*10);
+    },40);
+    setTimeout(()=>{
+      clearInterval(t);
+      d.textContent = final[i];
+      if(i===4){
+        const div=document.createElement('div');
+        div.textContent=final;
+        historyList.prepend(div);
+      }
+    },500+i*150);
+  });
+}
+
+spinBtn.onclick=()=>{
+  if(/^\d{5}$/.test(targetInput.value))
+    spin(targetInput.value);
+  else
+    spin();
+};
+
+randomBtn.onclick=()=>spin();
+
+/* DATE */
+document.getElementById('drawDate').textContent =
+  new Date().toLocaleDateString();
+</script>
+
+</body>
+</html>
